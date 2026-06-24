@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diego Ochoa · Supervisor de Ventas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg:       '#0b0b0f',
+            surface:  '#111118',
+            card:     '#16161f',
+            border:   'rgba(255,255,255,0.06)',
+            accent:   '#6ee7b7',
+            'accent2':'#34d399',
+            muted:    '#6b7280',
+            subtle:   '#9ca3af',
+          },
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { background: #0b0b0f; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0b0b0f;
+      color: #f0f0f0;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.4;
+    }
+
+    /* ── Ambient glow ── */
+    .glow-top {
+      position: absolute;
+      top: -200px; left: 50%; transform: translateX(-50%);
+      width: 700px; height: 400px;
+      background: radial-gradient(ellipse at center, rgba(110,231,183,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── Gradient text ── */
+    .text-gradient {
+      background: linear-gradient(135deg, #fff 30%, #6ee7b7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Metric counter animation ── */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .counter-animate { animation: countUp 0.6s ease forwards; }
+
+    /* ── Fade in on scroll ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Progress bar animation ── */
+    @keyframes barGrow {
+      from { width: 0%; }
+    }
+    .bar-animate { animation: barGrow 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* ── CTA button ── */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, #6ee7b7, #34d399);
+      color: #0b0b0f;
+      font-weight: 700; font-size: 0.875rem; letter-spacing: 0.01em;
+      padding: 12px 24px; border-radius: 8px;
+      border: none; cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 24px rgba(110,231,183,0.25);
+      text-decoration: none;
+    }
+    .btn-primary:hover {
+      opacity: 0.92; transform: translateY(-1px);
+      box-shadow: 0 0 36px rgba(110,231,183,0.4);
+    }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent;
+      color: #f0f0f0;
+      font-weight: 500; font-size: 0.875rem;
+      padding: 11px 22px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      text-decoration: none;
+    }
+    .btn-ghost:hover {
+      border-color: rgba(110,231,183,0.4);
+      background: rgba(110,231,183,0.05);
+    }
+
+    /* ── Card ── */
+    .glass-card {
+      background: #16161f;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .glass-card:hover {
+      border-color: rgba(110,231,183,0.18);
+      transform: translateY(-2px);
+    }
+
+    /* ── Timeline ── */
+    .timeline-line {
+      position: absolute; left: 18px; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, rgba(110,231,183,0.5), rgba(110,231,183,0.05));
+    }
+
+    /* ── Nav blur ── */
+    .nav-blur {
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      background: rgba(11,11,15,0.75);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* ── Skill badge ── */
+    .skill-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(110,231,183,0.07);
+      border: 1px solid rgba(110,231,183,0.15);
+      color: #6ee7b7;
+      font-size: 0.75rem; font-weight: 500;
+      padding: 4px 12px; border-radius: 99px;
+    }
+
+    /* ── Dot pulse ── */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+    }
+    .dot-pulse { animation: pulse 2s ease-in-out infinite; }
+
+    /* ── Section separator ── */
+    .sep {
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.06), transparent);
+    }
+
+    /* scroll-margin for nav */
+    section { scroll-margin-top: 72px; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════ NAV ════════════════ -->
+<nav class="nav-blur fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+    <span class="text-sm font-semibold tracking-tight text-white">Diego Ochoa<span class="text-accent">.</span></span>
+    <div class="hidden sm:flex items-center gap-6 text-sm text-gray-400">
+      <a href="#metricas"   class="hover:text-white transition-colors">Métricas</a>
+      <a href="#trayectoria" class="hover:text-white transition-colors">Trayectoria</a>
+      <a href="#contacto"   class="hover:text-white transition-colors">Contacto</a>
+    </div>
+    <a href="mailto:diego8adeleon@gmail.com" class="btn-primary text-xs py-2 px-4">
+      Hablemos →
+    </a>
+  </div>
+</nav>
+
+
+<!-- ════════════════ HERO ════════════════ -->
+<section id="hero" class="relative min-h-screen flex items-center pt-16 overflow-hidden">
+  <div class="glow-top"></div>
+
+  <!-- Grid background faint -->
+  <div class="absolute inset-0 pointer-events-none"
+    style="background-image: linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px); background-size: 64px 64px;"></div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-6 py-24 w-full">
+
+    <!-- Status badge -->
+    <div class="inline-flex items-center gap-2 bg-[#16161f] border border-white/[0.07] rounded-full px-4 py-1.5 mb-8">
+      <span class="w-2 h-2 rounded-full bg-accent dot-pulse"></span>
+      <span class="text-xs text-gray-300 font-medium">Disponible para nuevas oportunidades</span>
+    </div>
+
+    <!-- Headline -->
+    <h1 class="text-5xl sm:text-6xl md:text-7xl font-black leading-[1.08] tracking-tighter mb-6 max-w-3xl">
+      <span class="text-gradient">Equipos que<br>venden más.</span><br>
+      <span class="text-white/40">Resultados que<br>lo prueban.</span>
+    </h1>
+
+    <!-- Sub -->
+    <p class="text-base sm:text-lg text-gray-400 max-w-xl leading-relaxed mb-10">
+      Soy Diego Ochoa — supervisor de ventas con 20 años y más de un año liderando 
+      equipos en call center. Convierto datos en decisiones, y asesores promedio 
+      en cerradores top.
+    </p>
+
+    <!-- CTA row -->
+    <div class="flex flex-wrap gap-3">
+      <a href="mailto:diego8adeleon@gmail.com" class="btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+        Escribirme
+      </a>
+      <a href="tel:+51997050062" class="btn-ghost">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.14 1.18 2 2 0 012.11 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
+        997 050 062
+      </a>
+      <a href="https://www.linkedin.com/in/diegodavid-ochoa-de-leon-12274a3a1" target="_blank" class="btn-ghost">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="mt-20 flex items-center gap-3 text-xs text-gray-600">
+      <div class="w-5 h-8 border border-white/10 rounded-full flex items-start justify-center pt-1.5">
+        <div class="w-1 h-1.5 bg-accent/50 rounded-full" style="animation: pulse 1.5s ease-in-out infinite;"></div>
+      </div>
+      Scroll para ver resultados
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+
+<!-- ════════════════ MÉTRICAS ════════════════ -->
+<section id="metricas" class="max-w-5xl mx-auto px-6 py-24">
+
+  <div class="fade-in mb-14">
+    <p class="text-xs font-semibold tracking-widest text-accent uppercase mb-3">Impacto medible</p>
+    <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
+      Tres números que<br>definen mi trabajo.
+    </h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 fade-in">
+
+    <!-- Métrica 1 -->
+    <div class="glass-card p-8 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent"></div>
+      <div class="mb-4">
+        <span class="text-5xl font-black text-white counter" data-target="85">0</span>
+        <span class="text-3xl font-black text-accent">%</span>
+      </div>
+      <div class="w-full bg-white/5 rounded-full h-1 mb-5">
+        <div class="bar-animate h-1 rounded-full bg-gradient-to-r from-accent to-accent2" style="width:85%"></div>
+      </div>
+      <p class="text-sm font-semibold text-white mb-1">Sobrecumplimiento consecutivo</p>
+      <p class="text-xs text-gray-500 leading-relaxed">Superé mis cuotas individuales de forma sostenida como Asesor de Ventas en CRP, usando CRM y técnicas de cierre efectivas.</p>
+    </div>
+
+    <!-- Métrica 2 -->
+    <div class="glass-card p-8 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent"></div>
+      <div class="mb-4">
+        <span class="text-5xl font-black text-white counter" data-target="75">0</span>
+        <span class="text-3xl font-black text-accent">%</span>
+      </div>
+      <div class="w-full bg-white/5 rounded-full h-1 mb-5">
+        <div class="bar-animate h-1 rounded-full bg-gradient-to-r from-accent to-accent2" style="width:75%; animation-delay:0.2s"></div>
+      </div>
+      <p class="text-sm font-semibold text-white mb-1">Incremento en conversión</p>
+      <p class="text-xs text-gray-500 leading-relaxed">Implementé estrategias comerciales que elevaron la tasa de conversión del equipo en un 75% durante mi etapa como Supervisor en CRP.</p>
+    </div>
+
+    <!-- Métrica 3 -->
+    <div class="glass-card p-8 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent"></div>
+      <div class="mb-4">
+        <span class="text-5xl font-black text-white counter" data-target="60">0</span>
+        <span class="text-3xl font-black text-accent">%</span>
+      </div>
+      <div class="w-full bg-white/5 rounded-full h-1 mb-5">
+        <div class="bar-animate h-1 rounded-full bg-gradient-to-r from-accent to-accent2" style="width:60%; animation-delay:0.4s"></div>
+      </div>
+      <p class="text-sm font-semibold text-white mb-1">Del equipo en cuota</p>
+      <p class="text-xs text-gray-500 leading-relaxed">Lideré y capacité 9 asesores logrando que 6 de cada 10 superaran su meta mensual — un resultado por encima del promedio del sector.</p>
+    </div>
+
+  </div>
+
+  <!-- Contexto adicional -->
+  <div class="mt-8 glass-card p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 fade-in">
+    <div class="w-10 h-10 shrink-0 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center">
+      <svg width="18" height="18" fill="none" stroke="#6ee7b7" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+    </div>
+    <div>
+      <p class="text-sm font-semibold text-white">Contexto: estos números provienen de 2 roles distintos en menos de 2 años.</p>
+      <p class="text-xs text-gray-500 mt-0.5">Pasé de asesor a supervisor en 3 meses, consolidando resultados propios antes de escalarlos a un equipo.</p>
+    </div>
+  </div>
+
+</section>
+
+<div class="sep"></div>
+
+
+<!-- ════════════════ HABILIDADES ════════════════ -->
+<section class="max-w-5xl mx-auto px-6 py-20 fade-in">
+  <p class="text-xs font-semibold tracking-widest text-accent uppercase mb-8">Herramientas y competencias</p>
+  <div class="flex flex-wrap gap-2">
+    <span class="skill-badge">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Supervisión de Equipos
+    </span>
+    <span class="skill-badge">CRM · Gestión de Leads</span>
+    <span class="skill-badge">Control de KPIs</span>
+    <span class="skill-badge">Coaching de Ventas</span>
+    <span class="skill-badge">Microsoft Office</span>
+    <span class="skill-badge">Negociación y Cierre</span>
+    <span class="skill-badge">Manejo de Objeciones</span>
+    <span class="skill-badge">Reportes de Desempeño</span>
+    <span class="skill-badge">Venta Intangibles</span>
+    <span class="skill-badge">IA con Gemini · Google</span>
+    <span class="skill-badge">Resolución de Conflictos</span>
+    <span class="skill-badge">Call Center B2C / B2B</span>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+
+<!-- ════════════════ TRAYECTORIA ════════════════ -->
+<section id="trayectoria" class="max-w-5xl mx-auto px-6 py-24">
+
+  <div class="fade-in mb-14">
+    <p class="text-xs font-semibold tracking-widest text-accent uppercase mb-3">Historia</p>
+    <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
+      De cero a supervisor<br>en menos de un año.
+    </h2>
+    <p class="text-gray-500 mt-3 text-sm max-w-md">No llegué al liderazgo por antigüedad. Llegué por resultados.</p>
+  </div>
+
+  <!-- Timeline -->
+  <div class="relative pl-12 fade-in">
+    <div class="timeline-line"></div>
+
+    <!-- Item 1 -->
+    <div class="relative mb-12">
+      <div class="absolute -left-12 top-1 w-9 h-9 rounded-xl bg-[#16161f] border border-accent/30 flex items-center justify-center">
+        <svg width="16" height="16" fill="none" stroke="#6ee7b7" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
+      <div class="glass-card p-6">
+        <div class="flex flex-wrap items-center gap-3 mb-3">
+          <span class="text-xs text-accent font-semibold bg-accent/10 px-2.5 py-1 rounded-md">Nov 2024 – May 2026</span>
+          <span class="text-xs text-gray-500">Lima, Perú</span>
+        </div>
+        <h3 class="text-base font-bold text-white mb-0.5">Supervisor de Ventas & Capacitador</h3>
+        <p class="text-sm text-gray-400 mb-4">CRP · SCI-CRP Connect</p>
+        <ul class="space-y-2 text-xs text-gray-400">
+          <li class="flex gap-2"><span class="text-accent mt-0.5">→</span>Lideré 9 asesores y llevé al 60% a superar cuota mensual.</li>
+          <li class="flex gap-2"><span class="text-accent mt-0.5">→</span>Estrategias comerciales que elevaron conversión un 75%.</li>
+          <li class="flex gap-2"><span class="text-accent mt-0.5">→</span>Reporting y seguimiento de KPIs vía CRM y Microsoft Office.</li>
+          <li class="flex gap-2"><span class="text-accent mt-0.5">→</span>Onboarding y capacitación continua del equipo.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Item 2 -->
+    <div class="relative mb-12">
+      <div class="absolute -left-12 top-1 w-9 h-9 rounded-xl bg-[#16161f] border border-white/10 flex items-center justify-center">
+        <svg width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.14 1.18 2 2 0 012.11 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
+      </div>
+      <div class="glass-card p-6">
+        <div class="flex flex-wrap items-center gap-3 mb-3">
+          <span class="text-xs text-gray-400 font-semibold bg-white/5 px-2.5 py-1 rounded-md">Ago – Oct 2024</span>
+          <span class="text-xs text-gray-500">Lima, Perú</span>
+        </div>
+        <h3 class="text-base font-bold text-white mb-0.5">Asesor de Ventas Senior</h3>
+        <p class="text-sm text-gray-400 mb-4">CRP</p>
+        <ul class="space-y-2 text-xs text-gray-400">
+          <li class="flex gap-2"><span class="text-accent mt-0.5">→</span>Venta de productos intangibles a clientes internacionales.</li>
+          <li class="flex gap-2"><span class="text-accent mt-0.5">→</span>85% de sobrecumplimiento de cuota de forma consecutiva.</li>
+          <li class="flex gap-2"><span class="text-accent mt-0.5">→</span>Gestión y priorización de leads en CRM para maximizar eficiencia.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Item 3 -->
+    <div class="relative mb-12">
+      <div class="absolute -left-12 top-1 w-9 h-9 rounded-xl bg-[#16161f] border border-white/10 flex items-center justify-center">
+        <svg width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      </div>
+      <div class="glass-card p-6">
+        <div class="flex flex-wrap items-center gap-3 mb-3">
+          <span class="text-xs text-gray-400 font-semibold bg-white/5 px-2.5 py-1 rounded-md">Jun – Ago 2024</span>
+          <span class="text-xs text-gray-500">Lima, Perú</span>
+        </div>
+        <h3 class="text-base font-bold text-white mb-0.5">Operario de Almacén</h3>
+        <p class="text-sm text-gray-400 mb-4">ITESSA</p>
+        <ul class="space-y-2 text-xs text-gray-400">
+          <li class="flex gap-2"><span class="text-gray-600 mt-0.5">→</span>Gestión documental y manejo de órdenes de despacho.</li>
+          <li class="flex gap-2"><span class="text-gray-600 mt-0.5">→</span>Cumplimiento de normas de seguridad y operaciones de almacén.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Formación -->
+    <div class="relative">
+      <div class="absolute -left-12 top-1 w-9 h-9 rounded-xl bg-[#16161f] border border-white/10 flex items-center justify-center">
+        <svg width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      </div>
+      <div class="glass-card p-6">
+        <div class="flex flex-wrap items-center gap-3 mb-3">
+          <span class="text-xs text-gray-400 font-semibold bg-white/5 px-2.5 py-1 rounded-md">2026</span>
+        </div>
+        <h3 class="text-base font-bold text-white mb-0.5">Curso: Domina la IA con Gemini</h3>
+        <p class="text-sm text-gray-400">Google Actívate · Certificación activa</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="sep"></div>
+
+
+<!-- ════════════════ CTA FINAL ════════════════ -->
+<section id="contacto" class="max-w-5xl mx-auto px-6 py-24 fade-in">
+  <div class="glass-card p-10 sm:p-16 text-center relative overflow-hidden">
+    <!-- Background glow -->
+    <div class="absolute inset-0 pointer-events-none"
+      style="background: radial-gradient(ellipse at 50% 120%, rgba(110,231,183,0.07) 0%, transparent 60%);"></div>
+    <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-accent/25 to-transparent"></div>
+
+    <p class="text-xs font-semibold tracking-widest text-accent uppercase mb-4">¿Tienes un equipo que necesita resultados?</p>
+    <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-4 max-w-lg mx-auto">
+      Hablemos. Sin vueltas.
+    </h2>
+    <p class="text-gray-400 text-sm max-w-md mx-auto mb-10 leading-relaxed">
+      Estoy disponible para roles de Supervisor, Ejecutivo Senior o Líder Comercial. 
+      Si buscas alguien que ya lo ha hecho y puede demostrarlo, escríbeme.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="mailto:diego8adeleon@gmail.com" class="btn-primary">
+        diego8adeleon@gmail.com →
+      </a>
+      <a href="tel:+51997050062" class="btn-ghost">
+        +51 997 050 062
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════ FOOTER ════════════════ -->
+<footer class="border-t border-white/[0.05]">
+  <div class="max-w-5xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <span class="text-xs text-gray-600">© 2026 Diego David Ochoa De León · Lima, Perú</span>
+    <div class="flex items-center gap-5">
+      <a href="mailto:diego8adeleon@gmail.com"
+        class="text-gray-500 hover:text-accent transition-colors"
+        title="Email">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+      </a>
+      <a href="tel:+51997050062"
+        class="text-gray-500 hover:text-accent transition-colors"
+        title="Teléfono">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.14 1.18 2 2 0 012.11 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/diegodavid-ochoa-de-leon-12274a3a1"
+        target="_blank"
+        class="text-gray-500 hover:text-accent transition-colors"
+        title="LinkedIn">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ════════════════ JS ════════════════ -->
+<script>
+  // ── Counter animation ──
+  function animateCounter(el) {
+    const target = parseInt(el.dataset.target);
+    const duration = 1500;
+    const start = performance.now();
+    const update = (time) => {
+      const elapsed = time - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(eased * target);
+      if (progress < 1) requestAnimationFrame(update);
+    };
+    requestAnimationFrame(update);
+  }
+
+  // ── Scroll observer ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Animate counters when metrics section appears
+        entry.target.querySelectorAll('.counter').forEach(animateCounter);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // ── Smooth active nav highlight ──
+  const navLinks = document.querySelectorAll('nav a[href^="#"]');
+  const sections = document.querySelectorAll('section[id]');
+
+  const navObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.classList.toggle(
+            'text-white',
+            link.getAttribute('href') === '#' + entry.target.id
+          );
+          link.classList.toggle(
+            'text-gray-400',
+            link.getAttribute('href') !== '#' + entry.target.id
+          );
+        });
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => navObs.observe(s));
+</script>
+
+</body>
+</html>
